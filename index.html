@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>notes · 学习笔记</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#f7f2e7; --bg-soft:#f1e9d8; --card:#faf6ec;
+    --ink:#1d2420; --ink-2:#4c554e; --muted:#7a8078;
+    --green:#2e5b44; --green-deep:#234837; --brown:#9a5a33;
+    --line:#ddd2bc; --line-strong:#c9bb9c;
+    --chip-writing:#9a5a33; --chip-record:#2e5b44; --chip-plan:#7a8078;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#161a17; --bg-soft:#1d231e; --card:#1b201c;
+      --ink:#ece7da; --ink-2:#c3c8bf; --muted:#8f968d;
+      --green:#7fb598; --green-deep:#9cc7ae; --brown:#c98d5a;
+      --line:#333a34; --line-strong:#454f46;
+      --chip-writing:#c98d5a; --chip-record:#7fb598; --chip-plan:#8f968d;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#161a17; --bg-soft:#1d231e; --card:#1b201c;
+    --ink:#ece7da; --ink-2:#c3c8bf; --muted:#8f968d;
+    --green:#7fb598; --green-deep:#9cc7ae; --brown:#c98d5a;
+    --line:#333a34; --line-strong:#454f46;
+    --chip-writing:#c98d5a; --chip-record:#7fb598; --chip-plan:#8f968d;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{transition:none!important} }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    font-size:16px; line-height:1.75;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  a{color:var(--green); text-underline-offset:3px}
+  button{font:inherit; cursor:pointer}
+  .serif{font-family:"Newsreader","Noto Serif SC","Songti SC",serif}
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    position:sticky; top:0; z-index:20;
+    display:flex; align-items:center; gap:18px;
+    padding:10px 22px;
+    background:color-mix(in srgb, var(--bg) 92%, transparent);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .brand{display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--green-deep); min-height:40px}
+  .brand .mark{
+    width:32px;height:32px;border-radius:8px;flex:none;
+    background:var(--green); color:#f7f2e7;
+    display:grid;place-items:center;
+    font-family:"Newsreader",serif; font-size:19px; font-weight:600; line-height:1;
+  }
+  :root[data-theme="dark"] .brand .mark{color:#161a17}
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .brand .mark{color:#161a17} }
+  .brand .name{font-size:19px; font-weight:700; letter-spacing:.01em}
+  .brand .name small{font-weight:500; color:var(--muted); font-size:13px; margin-left:6px}
+  .search{
+    display:flex; align-items:center; gap:8px;
+    width:min(360px, 42vw); margin-left:8px;
+    background:var(--card); border:1px solid var(--line-strong); border-radius:9px;
+    padding:0 10px; min-height:40px;
+  }
+  .search svg{flex:none; color:var(--muted)}
+  .search input{
+    flex:1; min-width:0; border:0; outline:0; background:transparent;
+    color:var(--ink); font:inherit; font-size:14.5px; min-height:38px;
+  }
+  .search input::placeholder{color:var(--muted)}
+  .search kbd{
+    flex:none; font-family:inherit; font-size:11.5px; color:var(--ink-2);
+    background:var(--bg-soft); border:1px solid var(--line); border-radius:5px; padding:1px 6px;
+  }
+  .top-actions{margin-left:auto; display:flex; align-items:center; gap:6px}
+  .icon-link{
+    display:grid; place-items:center; width:40px; height:40px; border-radius:9px; color:var(--ink-2);
+  }
+  .icon-link:hover{background:var(--bg-soft); color:var(--ink)}
+  .theme-select{
+    display:flex; align-items:center; gap:2px;
+    border-left:1px solid var(--line); padding-left:10px; margin-left:4px;
+  }
+  .theme-select select{
+    border:0; background:transparent; color:var(--ink-2); font:inherit; font-size:14px;
+    min-height:40px; padding:0 2px; cursor:pointer;
+  }
+
+  /* ---------- layout ---------- */
+  main{max-width:1080px; margin:0 auto; padding:0 24px 72px}
+  .hero{padding:72px 0 8px; max-width:760px}
+  .hero h1{
+    margin:0; font-family:"Newsreader","Noto Serif SC",serif;
+    font-size:clamp(56px, 9vw, 84px); font-weight:600; line-height:1.05; letter-spacing:-.01em;
+  }
+  .hero .lede{margin:22px 0 0; font-size:18.5px; color:var(--ink-2); max-width:34em}
+  .hero-actions{display:flex; align-items:center; gap:22px; margin-top:34px; flex-wrap:wrap}
+  .btn-primary{
+    display:inline-flex; align-items:center; gap:9px;
+    background:var(--green); color:#f7f2e7; text-decoration:none;
+    font-size:16px; font-weight:600; padding:12px 26px; border-radius:999px; min-height:48px;
+    transition:background .15s ease;
+  }
+  .btn-primary:hover{background:var(--green-deep)}
+  :root[data-theme="dark"] .btn-primary{color:#161a17}
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .btn-primary{color:#161a17} }
+  .btn-ghost{
+    display:inline-flex; align-items:center; gap:7px; min-height:48px;
+    color:var(--ink); text-decoration:none; font-size:16px; font-weight:500;
+  }
+  .btn-ghost:hover{color:var(--green-deep)}
+
+  .notice{
+    margin-top:52px; background:var(--bg-soft);
+    border-left:3px solid var(--brown); border-radius:0 10px 10px 0;
+    padding:20px 26px;
+  }
+  .notice p{margin:0}
+  .notice p + p{margin-top:10px; color:var(--ink-2)}
+  .notice strong{font-weight:700}
+
+  /* ---------- list ---------- */
+  .list-head{
+    display:flex; align-items:baseline; gap:14px; flex-wrap:wrap;
+    margin:56px 0 6px;
+  }
+  .list-head h2{margin:0; font-family:"Noto Serif SC","Songti SC",serif; font-size:26px; font-weight:700}
+  .list-head .count{color:var(--muted); font-size:14px}
+  .filters{display:flex; gap:8px; flex-wrap:wrap; margin:14px 0 20px}
+  .filter-btn{
+    border:1px solid var(--line-strong); background:transparent; color:var(--ink-2);
+    border-radius:999px; padding:6px 16px; font-size:14px; min-height:38px;
+    transition:all .15s ease;
+  }
+  .filter-btn:hover{border-color:var(--green); color:var(--green-deep)}
+  .filter-btn[aria-pressed="true"]{background:var(--green); border-color:var(--green); color:#f7f2e7; font-weight:600}
+  :root[data-theme="dark"] .filter-btn[aria-pressed="true"]{color:#161a17}
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .filter-btn[aria-pressed="true"]{color:#161a17} }
+
+  .cards{display:grid; gap:16px}
+  .card{
+    display:block; width:100%; text-align:left;
+    background:var(--card); border:1px solid var(--line); border-radius:12px;
+    padding:22px 26px; color:inherit; text-decoration:none;
+    transition:border-color .15s ease;
+  }
+  .card:hover{border-color:var(--green)}
+  .card-top{display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+  .card .no{font-family:"Newsreader",serif; color:var(--muted); font-size:15px}
+  .chip{
+    font-size:12.5px; font-weight:600; line-height:1;
+    border:1px solid currentColor; border-radius:999px; padding:4px 10px;
+  }
+  .chip.writing{color:var(--chip-writing)}
+  .chip.record{color:var(--chip-record)}
+  .chip.plan{color:var(--chip-plan)}
+  .card .topic{font-size:13px; color:var(--muted)}
+  .card h3{
+    margin:10px 0 6px; font-family:"Noto Serif SC","Songti SC",serif;
+    font-size:21px; font-weight:700; line-height:1.45;
+  }
+  .card p{margin:0; color:var(--ink-2); font-size:15.5px}
+  .card .go{margin-top:12px; font-size:14px; color:var(--green); font-weight:600; display:inline-flex; gap:6px; align-items:center}
+  .empty{
+    display:none; border:1px dashed var(--line-strong); border-radius:12px;
+    padding:36px 24px; text-align:center; color:var(--muted);
+  }
+  .empty.show{display:block}
+  .hidden{display:none!important}
+
+  /* ---------- about ---------- */
+  .about{margin-top:64px; border-top:1px solid var(--line); padding-top:8px; max-width:760px}
+  .about h2{font-family:"Noto Serif SC","Songti SC",serif; font-size:26px; margin:26px 0 14px}
+  .about ul{margin:0; padding-left:22px; color:var(--ink-2)}
+  .about li{margin:6px 0}
+  .about li a{padding:4px 0; display:inline-block}
+  .about .fine{margin-top:22px; color:var(--ink-2)}
+  footer{
+    max-width:1080px; margin:0 auto; padding:22px 24px 40px;
+    border-top:1px solid var(--line); color:var(--muted); font-size:13.5px;
+    display:flex; gap:16px; flex-wrap:wrap; justify-content:space-between;
+  }
+  footer a{color:var(--muted); padding:6px 0; display:inline-block}
+
+  /* ---------- detail sheet ---------- */
+  .sheet-backdrop{
+    position:fixed; inset:0; z-index:40; background:rgba(20,24,20,.45);
+    display:none; align-items:flex-end; justify-content:center;
+  }
+  .sheet-backdrop.open{display:flex}
+  .sheet{
+    background:var(--bg); color:var(--ink); width:min(680px,100%);
+    max-height:86dvh; overflow:auto; border-radius:18px 18px 0 0;
+    padding:28px 28px calc(28px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  @media (min-width:720px){
+    .sheet-backdrop{align-items:center; padding:24px}
+    .sheet{border-radius:18px}
+  }
+  .sheet .close{
+    float:right; width:40px; height:40px; border-radius:10px;
+    border:1px solid var(--line); background:var(--card); color:var(--ink-2); font-size:17px;
+  }
+  .sheet h3{font-family:"Noto Serif SC","Songti SC",serif; font-size:25px; margin:12px 0 8px; line-height:1.4; clear:both}
+  .sheet .desc{color:var(--ink-2); margin:0 0 20px}
+  .sheet h4{margin:22px 0 8px; font-size:15px}
+  .sheet ol, .sheet ul{margin:0; padding-left:22px; color:var(--ink-2)}
+  .sheet li{margin:6px 0}
+  .sheet .note{margin-top:22px; background:var(--bg-soft); border-radius:10px; padding:14px 18px; color:var(--ink-2); font-size:14.5px}
+
+  @media (max-width:640px){
+    .topbar{gap:8px; padding:8px 12px}
+    .brand .name{display:none}
+    .brand{flex:none}
+    .search{width:auto; flex:1 1 auto; min-width:0; margin-left:0}
+    .top-actions{flex:none; margin-left:0}
+    .theme-select select{max-width:62px}
+    .search kbd{display:none}
+    .theme-select{padding-left:6px}
+    main{padding:0 18px 56px}
+    .hero{padding-top:48px}
+    .card{padding:20px}
+    .notice{padding:18px 20px}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="#" aria-label="notes 首页">
+    <span class="mark" aria-hidden="true">n</span>
+    <span class="name">notes<small>学习笔记</small></span>
+  </a>
+  <label class="search">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="searchInput" type="search" placeholder="搜索笔记" aria-label="搜索笔记" autocomplete="off">
+    <kbd>Ctrl K</kbd>
+  </label>
+  <div class="top-actions">
+    <a class="icon-link" href="https://github.com/ShaoBuFan" target="_blank" rel="noopener" aria-label="GitHub：ShaoBuFan">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+    </a>
+    <div class="theme-select">
+      <select id="themeSelect" aria-label="外观">
+        <option value="auto" selected>自动</option>
+        <option value="light">浅色</option>
+        <option value="dark">深色</option>
+      </select>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>notes</h1>
+    <p class="lede">我的个人学习网站。记录 Agent 工程、机器学习与数学史——先把东西做出来、跑通，再把能确认的部分写下来。</p>
+    <div class="hero-actions">
+      <a class="btn-primary" href="#list">开始阅读
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+      </a>
+      <a class="btn-ghost" href="https://github.com/ShaoBuFan" target="_blank" rel="noopener">GitHub
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4 11 13M9 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3"/></svg>
+      </a>
+    </div>
+  </section>
+
+  <aside class="notice">
+    <p><strong>这是我的个人学习网站，内容仅做分享，请勿商业化。</strong></p>
+    <p>这里只放我自己写的东西，状态如实标注：在写就是在写，已有记录的直接链到对应仓库，计划中的先留个位置——不凑数。</p>
+  </aside>
+
+  <section id="list" aria-label="笔记列表">
+    <div class="list-head">
+      <h2>笔记</h2>
+      <span class="count" id="countLabel"></span>
+    </div>
+    <div class="filters" role="group" aria-label="按状态筛选">
+      <button class="filter-btn" data-filter="all" aria-pressed="true">全部</button>
+      <button class="filter-btn" data-filter="writing" aria-pressed="false">在写</button>
+      <button class="filter-btn" data-filter="record" aria-pressed="false">已有记录</button>
+      <button class="filter-btn" data-filter="plan" aria-pressed="false">设计中 / 计划</button>
+    </div>
+
+    <div class="cards" id="cards"></div>
+    <div class="empty" id="emptyState">没有符合条件的笔记。换个关键词，或清除筛选看看。</div>
+  </section>
+
+  <section class="about">
+    <h2>关于</h2>
+    <ul>
+      <li>个人网站：<a href="https://shaobufan.github.io" target="_blank" rel="noopener">shaobufan.github.io</a></li>
+      <li>GitHub：<a href="https://github.com/ShaoBuFan" target="_blank" rel="noopener">github.com/ShaoBuFan</a></li>
+    </ul>
+    <p class="fine">文章仅代表我当前的理解，欢迎交流。转载请注明出处，请勿用于商业用途。</p>
+  </section>
+</main>
+
+<footer>
+  <span>notes · 少不钒的学习笔记</span>
+  <a href="https://shaobufan.github.io" target="_blank" rel="noopener">回到个人主页</a>
+</footer>
+
+<div class="sheet-backdrop" id="sheetBackdrop" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="sheet">
+    <button class="close" id="sheetClose" aria-label="关闭">✕</button>
+    <span class="chip" id="sheetChip"></span>
+    <h3 id="sheetTitle"></h3>
+    <p class="desc" id="sheetDesc"></p>
+    <h4>这篇要回答什么</h4>
+    <ol id="sheetQuestions"></ol>
+    <div class="note" id="sheetNote"></div>
+  </div>
+</div>
+
+<script>
+var NOTES = [
+  {
+    id: "agent-harness-runtime",
+    title: "Agent、Harness、Runtime 三者到底是什么关系",
+    desc: "把三个最容易混用的词拆开：谁负责决策，谁负责约束，谁负责执行，边界划在哪里。",
+    topic: "Agent 工程",
+    status: "writing",
+    statusLabel: "在写",
+    questions: [
+      "Agent 是模型本身，还是模型加上一套循环？",
+      "Harness 管的是工具、上下文和权限，还是也管决策？",
+      "Runtime 与 Harness 的分界，是进程边界还是责任边界？",
+      "拿 Herald 的实际结构对照，这三层分别落在哪？"
+    ],
+    note: "正在写。写完之前这里只留提纲，不放半成品冒充结论。"
+  },
+  {
+    id: "herald-decisions",
+    title: "Herald 决策记录",
+    desc: "一个 TypeScript agent harness 的治理与取舍：issue-first 任务流、分支协作、离线测试为什么这样定。",
+    topic: "Agent 工程",
+    status: "record",
+    statusLabel: "已有记录",
+    url: "https://github.com/ShaoBuFan/Herald",
+    linkLabel: "去仓库看记录"
+  },
+  {
+    id: "ml-path",
+    title: "CS231n → CS224n → nanoGPT 实验笔记",
+    desc: "沿着视觉、语言到从零实现 GPT 的路径，记录每一步真正跑通的东西和踩过的坑。",
+    topic: "机器学习",
+    status: "record",
+    statusLabel: "已有记录",
+    url: "https://github.com/ShaoBuFan/machine_learning",
+    linkLabel: "去仓库看实验"
+  },
+  {
+    id: "nfa-memory",
+    title: "NFA：给 NPC 建模记忆",
+    desc: "Narrative Field Architecture 里记忆如何存、如何召回、如何随叙事衰减——认知建模的实验记录。",
+    topic: "Agent 工程",
+    status: "record",
+    statusLabel: "已有记录",
+    url: "https://github.com/ShaoBuFan/Narrative-Field-Architecture",
+    linkLabel: "去仓库看实现"
+  },
+  {
+    id: "switchyard-design",
+    title: "Switchyard 设计笔记",
+    desc: "多租户 AI 平台的设计取舍：OpenAI 兼容网关、路由、计量与 agent runtime 如何拼在一起。",
+    topic: "系统设计",
+    status: "plan",
+    statusLabel: "设计中",
+    questions: [
+      "多租户的隔离边界划在网关层还是 runtime 层？",
+      "计量要精确到什么粒度，才不拖慢请求路径？",
+      "路由策略是配置驱动还是代码驱动？",
+      "控制台与 API 的职责怎么分，才不互相绑架？"
+    ],
+    note: "项目刚起步，设计还在变。等关键决策定下来，再把取舍过程写成文。"
+  },
+  {
+    id: "math-history",
+    title: "数学史重构：五条平行线",
+    desc: "不按年代罗列定理，而是按问题如何被提出、被逼到墙角、再被新工具打开来重走一遍。",
+    topic: "数学史",
+    status: "plan",
+    statusLabel: "计划",
+    questions: [
+      "五条线各自的主问题是什么，彼此在哪里交叉？",
+      "一个概念诞生时，它到底解决了谁的什么困难？",
+      "哪些「理所当然」的定义，其实是被反例逼出来的？",
+      "重构的顺序，如何对应自己重新理解的顺序？"
+    ],
+    note: "长期计划，优先级不低，但还没动笔。先占个位置，提醒自己这件事存在。"
+  }
+];
+
+var cardsEl = document.getElementById("cards");
+var emptyEl = document.getElementById("emptyState");
+var countEl = document.getElementById("countLabel");
+var searchInput = document.getElementById("searchInput");
+var activeFilter = "all";
+
+function chipClass(status){ return status === "writing" ? "writing" : status === "record" ? "record" : "plan"; }
+
+function render(){
+  var q = searchInput.value.trim().toLowerCase();
+  cardsEl.innerHTML = "";
+  var shown = 0;
+  NOTES.forEach(function(note, i){
+    var matchFilter = activeFilter === "all" || note.status === activeFilter;
+    var hay = (note.title + " " + note.desc + " " + note.topic + " " + note.statusLabel).toLowerCase();
+    var matchQuery = !q || hay.indexOf(q) !== -1;
+    if (!matchFilter || !matchQuery) return;
+    shown++;
+
+    var el;
+    if (note.url){
+      el = document.createElement("a");
+      el.href = note.url; el.target = "_blank"; el.rel = "noopener";
+    } else {
+      el = document.createElement("button");
+      el.type = "button";
+      el.addEventListener("click", function(){ openSheet(note); });
+    }
+    el.className = "card";
+
+    var top = document.createElement("div"); top.className = "card-top";
+    var no = document.createElement("span"); no.className = "no";
+    no.textContent = String(i + 1).padStart(2, "0");
+    var chip = document.createElement("span");
+    chip.className = "chip " + chipClass(note.status);
+    chip.textContent = note.statusLabel;
+    var topic = document.createElement("span"); topic.className = "topic";
+    topic.textContent = note.topic;
+    top.appendChild(no); top.appendChild(chip); top.appendChild(topic);
+
+    var h = document.createElement("h3"); h.textContent = note.title;
+    var p = document.createElement("p"); p.textContent = note.desc;
+    var go = document.createElement("span"); go.className = "go";
+    go.textContent = note.url ? note.linkLabel + " ↗" : "看提纲 →";
+
+    el.appendChild(top); el.appendChild(h); el.appendChild(p); el.appendChild(go);
+    cardsEl.appendChild(el);
+  });
+  emptyEl.classList.toggle("show", shown === 0);
+  countEl.textContent = "共 " + NOTES.length + " 条" + (shown !== NOTES.length ? "，当前显示 " + shown + " 条" : "");
+}
+
+document.querySelectorAll(".filter-btn").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    activeFilter = btn.getAttribute("data-filter");
+    document.querySelectorAll(".filter-btn").forEach(function(b){
+      b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+    });
+    render();
+  });
+});
+
+searchInput.addEventListener("input", render);
+document.addEventListener("keydown", function(e){
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k"){
+    e.preventDefault();
+    searchInput.focus();
+    searchInput.select();
+  }
+  if (e.key === "Escape") closeSheet();
+});
+
+/* detail sheet */
+var backdrop = document.getElementById("sheetBackdrop");
+function openSheet(note){
+  var chip = document.getElementById("sheetChip");
+  chip.className = "chip " + chipClass(note.status);
+  chip.textContent = note.statusLabel + " · " + note.topic;
+  document.getElementById("sheetTitle").textContent = note.title;
+  document.getElementById("sheetDesc").textContent = note.desc;
+  var ol = document.getElementById("sheetQuestions");
+  ol.innerHTML = "";
+  (note.questions || []).forEach(function(q){
+    var li = document.createElement("li"); li.textContent = q; ol.appendChild(li);
+  });
+  document.getElementById("sheetNote").textContent = note.note || "";
+  backdrop.classList.add("open");
+  document.getElementById("sheetClose").focus();
+}
+function closeSheet(){ backdrop.classList.remove("open"); }
+document.getElementById("sheetClose").addEventListener("click", closeSheet);
+backdrop.addEventListener("click", function(e){ if (e.target === backdrop) closeSheet(); });
+
+/* theme */
+var themeSelect = document.getElementById("themeSelect");
+themeSelect.addEventListener("change", function(){
+  var v = themeSelect.value;
+  if (v === "auto") document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme", v);
+});
+
+render();
+</script>
+</body>
+</html>
